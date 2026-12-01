@@ -100,12 +100,12 @@ docker run --rm -p 8004:8004 -v "$(pwd)/../data:/data:ro" ms4-terrain-analysis
 
 | Member | Role |
 |---|---|
-| Javier Galdámez ([@JavyGG04](https://github.com/JavyGG04)) | Science & data: optimizer, soil models, Gale dataset |
-| Armando Salgado ([@Armando-J-Salgado](https://github.com/Armando-J-Salgado)) | MS4 Terrain Analysis |
+| Javier Galdámez ([@JavyGG04](https://github.com/JavyGG04)) | Science & data: route optimizer, soil models, Gale dataset |
+| Armando Salgado ([@Armando-J-Salgado](https://github.com/Armando-J-Salgado)) | MS4 Terrain Analysis, MS3 Raster Service, frontend |
 | Alexander Alas ([@Alex-Alas](https://github.com/Alex-Alas)) | AI agents setup & docs |
-| Jhonnatan Peñate ([@JhonnatanPenate](https://github.com/JhonnatanPenate)) | Repository, CI/CD, cloud deployment, MS6 Routing Engine |
-| Eliézer Martínez | Team member |
-| Nehemías Rivas | Team member |
+| Jhonnatan Peñate ([@JhonnatanPenate](https://github.com/JhonnatanPenate)) | Repository, CI/CD, cloud deployment (GCP), MS6 Routing Engine |
+| Nehemías Rivas ([@NehemiasRivas7](https://github.com/NehemiasRivas7)) | Core orchestrator (route aggregation, MS1/MS5 integration) |
+| Eliézer Martínez ([@AlxMC2](https://github.com/AlxMC2)) | MS5 Risk Assessment, MS1 Location Service |
 
 ## Contributing
 
