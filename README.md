@@ -4,9 +4,11 @@
 
 Built for the **NASA International Space Apps Challenge 2026** — challenge [*Interplanetary Survival Guide: Martian Map*](https://www.spaceappschallenge.org/2026/challenges/interplanetary-survival-guide-martian-map/).
 
-> 🔗 **Live demo:** _coming soon_ · 📄 License: [Apache 2.0](LICENSE) · 📊 Data sources: [DATA_SOURCES.md](DATA_SOURCES.md)
+> 🔗 **Live demo:** [nasa-maze-sv.earth](https://nasa-maze-sv.earth/) · 🎬 [Demo video](docs/demo/planetary-explorer-demo.mp4) · 🖼️ [Deck](docs/demo/planetary-explorer-deck.pdf) · 📄 License: [Apache 2.0](LICENSE) · 📊 Data sources: [DATA_SOURCES.md](DATA_SOURCES.md)
 
 ---
+
+![Route planned from Bradbury Landing in Gale Crater](docs/demo/route-map.png)
 
 ## The problem
 
@@ -43,9 +45,10 @@ Full citations and terms of use: **[DATA_SOURCES.md](DATA_SOURCES.md)**. All dat
 Monorepo of Python/FastAPI microservices (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)):
 
 ```
-Frontend (map) ──▶ Core ──▶ MS6 Routing Engine ──▶ science/optimizador_rutas.py
-                     ├────▶ MS4 Terrain Analysis ──▶ data/gale/processed/rejilla_ruta_90m.tif
-                     └────▶ MS5 Risk Assessment ──▶ RAD / REMS tables
+Frontend (React + Leaflet) ──▶ Core ──▶ MS6 Routing Engine ──▶ science/optimizador_rutas.py
+                                     ├────▶ MS5 Risk Assessment ──▶ RAD / REMS tables
+                                     ├────▶ MS4 Terrain Analysis ──▶ MS3 Raster Service ──▶ rejilla_ruta_90m.tif
+                                     └────▶ MS1 Location Service ──▶ Gale gazetteer
 ```
 
 | Folder | What | Status |
@@ -55,21 +58,31 @@ Frontend (map) ──▶ Core ──▶ MS6 Routing Engine ──▶ science/opt
 | `location-service/` | **MS1** — place search → planetocentric coordinates | ✅ |
 | `raster-service/` | **MS3** — raster access API (bands, point/sample) | ✅ |
 | `terrain-analysis/` | **MS4** — slope, profile and area analysis API | ✅ |
-| `risk-assessment/` | **MS5** — normalized point/path/area risk (SPEC_MS5 + extensions) | ✅ code + 293 tests; 🐳 docker run pending |
+| `risk-assessment/` | **MS5** — normalized point/path/area risk (SPEC_MS5 + extensions) | ✅ |
 | `routing-engine/` | **MS6** — wraps `science/optimizador_rutas.py` | ✅ |
-| `nasa-maze-app/` | Frontend — Waze-like Mars route map (React + Leaflet), served on :3000 | ✅ code + 139 tests; 🐳 docker + e2e run pending |
-| Core, Data Management (MS2) | Orchestration, dataset registry | 🚧 in progress |
+| `nasa-maze-app/` | Frontend — Waze-like Mars route map (React + Leaflet), served on :3000 | ✅ |
+| `core/` | Orchestration: one route request → MS6 + MS5 + MS4 + MS1 | ✅ |
+| Data Management (MS2) | Dataset registry | ⏸️ Not built: the MVP reads the versioned `data/gale/` package directly |
 
-**Tech:** Python 3.12 · FastAPI · rasterio/GDAL · numpy/pandas/scipy · R (soil models) · Docker · GitHub Actions · Google Cloud.
+**Tech:** Python 3.12 · FastAPI · rasterio/GDAL · numpy/pandas/scipy · R (soil models) · React + TypeScript + Leaflet · Docker Compose · GitHub Actions (CI/CD) · Google Cloud (Compute Engine VM + Nginx).
 
 ## Run it locally
 
-Requirements: Python 3.12+.
+Requirements: Docker (full stack) or Python 3.12+ (optimizer only).
 
 ```bash
 git clone https://github.com/JhonnatanPenate/nasa-maze.git
 cd nasa-maze
+docker compose up --build
+# App  → http://localhost:3000
+# Core → http://localhost:8000/docs
+```
 
+The location service needs its seed catalog once; see the comment at the top of [`docker-compose.yml`](docker-compose.yml). Without it, Core still answers in degraded mode.
+
+Optimizer or a single service:
+
+```bash
 # Compute a route with the scientific optimizer
 pip install numpy pandas rasterio scipy openpyxl matplotlib
 python science/optimizador_rutas.py --datos data/gale --material hematita --sol 1360 --hora 9 --salida /tmp/route
